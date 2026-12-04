@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+from pathlib import Path
 
 from ticket_master.core.errors import TicketMasterError
 from ticket_master.core.models import PRIORITIES, STATUSES
@@ -114,6 +116,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("tidy", help="Run housekeeping now.")
     sub.add_parser("report", help="Show the housekeeping report.")
     sub.add_parser("backup", help="Back up the database now.")
+    sub.add_parser("mcp-config", help="Print the Claude Desktop config that connects the MCP server.")
     return p
 
 
@@ -121,8 +124,25 @@ def _none(v):
     return None if v is not None and v.lower() == "none" else v
 
 
+def mcp_config(db: str | None = None) -> dict:
+    """Claude Desktop config for this install, using absolute paths so it works outside a terminal."""
+    project = Path(__file__).resolve().parent.parent
+    uv = shutil.which("uv") or "uv"
+    entry = {
+        "command": uv,
+        "args": ["--directory", str(project), "run", "tm-mcp"],
+        "env": {"TICKET_MASTER_ACTOR": "ai:claude"},
+    }
+    if db:
+        entry["env"]["TICKET_MASTER_DB"] = str(Path(db).expanduser().resolve())
+    return {"mcpServers": {"ticket-master": entry}}
+
+
 def run(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.cmd == "mcp-config":
+        print(json.dumps(mcp_config(args.db), indent=2))
+        return 0
     tm = TicketMaster(args.db)
     tm.run_daily_maintenance()
     j = args.json

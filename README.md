@@ -2,12 +2,12 @@
 
 My day to day ticketing system: a personal, Jira-style tracker for daily tasks, projects and university work.
 
-AI isn't built in. Instead, AI tools can use it freely through an MCP server (coming in step 3), and they follow exactly the same rules as I do. The design spec lives in my Obsidian vault under `Ticket Master/`.
+AI isn't built in. Instead, AI tools can use it freely through an MCP server, and they follow exactly the same rules as I do. The design spec lives in my Obsidian vault under `Ticket Master/`.
 
 ## Status
 
 - [x] Core library (this code): SQLite storage, workflow rules, history and undo, housekeeping, backups, `tm` CLI
-- [ ] MCP server
+- [x] MCP server: 20 tools for AI, started automatically by Claude Desktop
 - [ ] Desktop app
 
 ## Quick start
@@ -25,6 +25,37 @@ uv run tm --help
 ```
 
 The database lives in `~/Library/Application Support/TicketMaster/tickets.db` on macOS. Set `TICKET_MASTER_HOME` to use another folder.
+
+## Connect Claude Desktop (MCP)
+
+One-time setup on the Mac. After this Claude Desktop starts the server itself whenever it needs it, so there is nothing to run or keep alive.
+
+1. Install uv if you don't have it: `brew install uv`
+2. Get the code somewhere permanent and install it:
+   ```bash
+   git clone https://github.com/gabrielolsen06-eng/TicketMaster.git ~/Developer/TicketMaster
+   cd ~/Developer/TicketMaster
+   uv sync
+   ```
+3. Print the config for your machine:
+   ```bash
+   uv run tm mcp-config
+   ```
+4. In Claude Desktop open **Settings → Developer → Edit Config**. That opens `claude_desktop_config.json`. Paste the `ticket-master` entry inside `"mcpServers"` (create `"mcpServers": {}` if it isn't there), save, and restart Claude Desktop.
+5. Ask Claude something like "What's on my Today board?" to check it works.
+
+To update later: `git pull` in that folder. Claude Desktop picks up the new version next time it starts the server.
+
+### What the AI can do
+
+| Reading | Writing |
+|---|---|
+| `list_tickets`, `get_ticket`, `search` | `create_ticket`, `update_ticket`, `move_ticket` |
+| `list_projects`, `list_labels` | `add_comment`, `archive_ticket`, `restore_ticket` |
+| `list_boards`, `get_board` | `create_project`, `create_label` |
+| `get_history`, `housekeeping_report` | `bulk_update`, `run_housekeeping`, `undo` |
+
+There is no delete tool. Every AI change is logged as `ai:claude` and can be undone, and the AI's own `undo` only reverses its own changes. The server runs housekeeping when it starts, so the AI always sees tidy data.
 
 ## Using the core from Python
 
@@ -56,6 +87,7 @@ ticket_master/
   core/backup.py        daily backups
   core/db.py            connection (WAL) and migrations
   migrations/           numbered SQL files, applied automatically
+  mcp/server.py         the MCP server (`tm-mcp`)
   cli.py                the `tm` command
 tests/
 ```
