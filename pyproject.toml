@@ -5,7 +5,7 @@ description = "A personal, Jira-style ticket system that AI tools can use throug
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "mcp>=1.2",
+    "mcp>=2.3,<3",
 ]
 
 [project.scripts]
