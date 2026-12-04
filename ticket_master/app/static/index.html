@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Master</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">TM</span> Ticket Master</div>
+
+    <nav>
+      <div class="nav-heading">Boards</div>
+      <ul id="board-list" class="nav-list"></ul>
+      <button class="nav-add" id="add-board">+ New board</button>
+
+      <div class="nav-heading">Projects</div>
+      <ul id="project-list" class="nav-list"></ul>
+      <button class="nav-add" id="add-project">+ New project</button>
+
+      <div class="nav-heading">Labels</div>
+      <div id="label-list" class="label-cloud"></div>
+      <button class="nav-add" id="add-label">+ New label</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="foot-btn" id="open-report">Needs attention <span id="report-badge" class="badge" hidden></span></button>
+      <button class="foot-btn" id="open-history">Activity</button>
+      <button class="foot-btn" id="open-archived">Archived</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="board-title">Today</h1>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search  ( / )" autocomplete="off">
+        <select id="filter-priority" aria-label="Filter by priority"><option value="">Any priority</option></select>
+        <select id="filter-label" aria-label="Filter by label"><option value="">Any label</option></select>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="undo-btn" title="Undo your last change (Ctrl/⌘+Z)">Undo</button>
+        <button class="btn primary" id="new-ticket" title="New ticket (N)">+ New ticket</button>
+      </div>
+    </header>
+
+    <section id="board" class="board" aria-live="polite"></section>
+    <section id="search-results" class="search-results" hidden></section>
+  </main>
+
+  <aside id="drawer" class="drawer" hidden aria-label="Ticket details"></aside>
+  <div id="modal-backdrop" class="backdrop" hidden><div id="modal" class="modal" role="dialog" aria-modal="true"></div></div>
+  <div id="toasts" class="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
