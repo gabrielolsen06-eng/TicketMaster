@@ -8,7 +8,9 @@ AI isn't built in. Instead, AI tools can use it freely through an MCP server, an
 
 - [x] Core library (this code): SQLite storage, workflow rules, history and undo, housekeeping, backups, `tm` CLI
 - [x] MCP server: 20 tools for AI, started automatically by Claude Desktop
-- [ ] Desktop app
+- [x] Desktop app: boards with drag and drop, ticket editor, search, filters, undo
+
+![Ticket Master desktop app](docs/screenshot.png)
 
 ## Quick start
 
@@ -25,6 +27,22 @@ uv run tm --help
 ```
 
 The database lives in `~/Library/Application Support/TicketMaster/tickets.db` on macOS. Set `TICKET_MASTER_HOME` to use another folder.
+
+## Desktop app
+
+```bash
+uv run tm-app            # opens the app in its own window
+uv run tm-app --browser  # or open the same app in your web browser
+```
+
+- **Boards:** Today, All tickets, one per project, and your own saved boards. Drag a card to change its status. Columns you can't move to are dimmed while dragging.
+- **Ticket panel:** click a card to edit everything, add labels and comments, see its full history, add sub-tasks or archive it.
+- **Needs attention:** overdue, due soon, stale and unsorted tickets, plus a "Tidy up now" button.
+- **Activity:** every change by you, the AI or auto-tidy, each with its own Undo.
+- **Shortcuts:** `N` new ticket, `/` search, `Ctrl/⌘+Z` undo, `Esc` close.
+- Changes the AI makes appear when you switch back to the window (and every 30 seconds).
+
+To get a Dock icon, you can make a tiny launcher: in Automator create an Application with a "Run Shell Script" step containing `cd ~/Developer/TicketMaster && /opt/homebrew/bin/uv run tm-app`, and save it to Applications.
 
 ## Connect Claude Desktop (MCP)
 
@@ -88,6 +106,7 @@ ticket_master/
   core/db.py            connection (WAL) and migrations
   migrations/           numbered SQL files, applied automatically
   mcp/server.py         the MCP server (`tm-mcp`)
+  app/                  the desktop app (`tm-app`): api.py bridge + static/ web UI
   cli.py                the `tm` command
 tests/
 ```
