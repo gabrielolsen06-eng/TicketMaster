@@ -1,13 +1,16 @@
 [project]
 name = "ticket-master"
-version = "0.1.0"
+version = "0.2.0"
 description = "A personal, Jira-style ticket system that AI tools can use through MCP."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "mcp>=1.2",
+]
 
 [project.scripts]
 tm = "ticket_master.cli:main"
+tm-mcp = "ticket_master.mcp.server:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

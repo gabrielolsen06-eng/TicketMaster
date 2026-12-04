@@ -3,4 +3,4 @@
 from ticket_master.core.service import TicketMaster
 
 __all__ = ["TicketMaster"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
